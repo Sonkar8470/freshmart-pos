@@ -1,106 +1,153 @@
-import { ArrowDownRight, ArrowUpRight, IndianRupee, Receipt, Package, AlertTriangle } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import {
-  Area,
-  AreaChart,
+  TrendingUp,
+  TrendingDown,
+  Banknote,
+  ShoppingBag,
+  Receipt,
+  IndianRupee,
+  AlertTriangle,
+  Bell,
+  Plus,
+  type LucideIcon,
+} from "lucide-react";
+import {
   Bar,
-  BarChart,
   CartesianGrid,
+  ComposedChart,
+  Legend,
+  Line,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  dashboardSummary,
+  weeklySales,
+  recentBills,
+  topProducts,
+  lowStockProducts,
+  type PaymentMode,
+} from "@/data/mockData";
 
-const salesData = [
-  { day: "Mon", sales: 28400, bills: 142 },
-  { day: "Tue", sales: 31200, bills: 156 },
-  { day: "Wed", sales: 26800, bills: 134 },
-  { day: "Thu", sales: 35400, bills: 178 },
-  { day: "Fri", sales: 41200, bills: 204 },
-  { day: "Sat", sales: 52800, bills: 261 },
-  { day: "Sun", sales: 48210, bills: 238 },
+const fmtINR = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+
+type Tone = "green" | "teal" | "amber" | "red" | "orange";
+
+const toneStyles: Record<Tone, { bar: string; iconBg: string; iconColor: string }> = {
+  green:  { bar: "bg-[hsl(145_60%_38%)]", iconBg: "bg-[hsl(145_60%_38%/0.12)]", iconColor: "text-[hsl(145_60%_30%)]" },
+  teal:   { bar: "bg-[hsl(178_60%_38%)]", iconBg: "bg-[hsl(178_60%_38%/0.12)]", iconColor: "text-[hsl(178_60%_28%)]" },
+  amber:  { bar: "bg-[hsl(38_92%_50%)]",  iconBg: "bg-[hsl(38_92%_50%/0.14)]",  iconColor: "text-[hsl(32_90%_38%)]" },
+  red:    { bar: "bg-[hsl(0_75%_55%)]",   iconBg: "bg-[hsl(0_75%_55%/0.12)]",   iconColor: "text-[hsl(0_70%_45%)]" },
+  orange: { bar: "bg-[hsl(22_90%_52%)]",  iconBg: "bg-[hsl(22_90%_52%/0.14)]",  iconColor: "text-[hsl(22_85%_42%)]" },
+};
+
+interface StatCardProps {
+  label: string;
+  value: string;
+  icon: LucideIcon;
+  tone: Tone;
+  change: string;
+  up: boolean;
+  delay: number;
+}
+
+function StatCard({ label, value, icon: Icon, tone, change, up, delay }: StatCardProps) {
+  const t = toneStyles[tone];
+  return (
+    <Card
+      className="relative overflow-hidden border-border shadow-soft animate-fade-in transition-transform hover:-translate-y-0.5"
+      style={{ animationDelay: `${delay}ms` }}
+    >
+      <span className={`absolute left-0 top-0 h-full w-1 ${t.bar}`} />
+      <CardContent className="p-5 pl-6">
+        <div className="flex items-start justify-between">
+          <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${t.iconBg}`}>
+            <Icon className={`h-5 w-5 ${t.iconColor}`} />
+          </div>
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+              up ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"
+            }`}
+          >
+            {up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+            {change}
+          </span>
+        </div>
+        <p className="mt-4 font-display text-3xl text-foreground">{value}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{label}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+const stats: Omit<StatCardProps, "delay">[] = [
+  { label: "Today's Sales",     value: fmtINR(dashboardSummary.todaySales),     icon: TrendingUp,    tone: "green",  change: "+12.4%", up: true },
+  { label: "Cash in Drawer",    value: fmtINR(dashboardSummary.cashInDrawer),   icon: Banknote,      tone: "teal",   change: "+5.2%",  up: true },
+  { label: "Today's Purchases", value: fmtINR(dashboardSummary.todayPurchases), icon: ShoppingBag,   tone: "amber",  change: "+8.1%",  up: true },
+  { label: "Expenses",          value: fmtINR(dashboardSummary.expenses),       icon: Receipt,       tone: "red",    change: "-3.6%",  up: false },
+  { label: "Net Profit",        value: fmtINR(dashboardSummary.netProfit),      icon: IndianRupee,   tone: "green",  change: "+18.4%", up: true },
+  { label: "Spoilage Cost",     value: fmtINR(dashboardSummary.spoilageCost),   icon: AlertTriangle, tone: "orange", change: "+2.1%",  up: false },
 ];
 
-const topProducts = [
-  { name: "Alphonso Mango", kg: 124 },
-  { name: "Royal Apple", kg: 98 },
-  { name: "Banana Robusta", kg: 86 },
-  { name: "Pomegranate", kg: 64 },
-  { name: "Strawberry", kg: 42 },
-];
-
-const lowStock = [
-  { name: "Kiwi (NZ)", stock: "3 kg", level: "critical" },
-  { name: "Dragon Fruit", stock: "6 kg", level: "low" },
-  { name: "Blueberry punnet", stock: "8 pks", level: "low" },
-];
-
-const kpis = [
-  { label: "Today's Sales", value: "₹48,210", delta: "+18.4%", up: true, icon: IndianRupee, tint: "primary" },
-  { label: "Bills Generated", value: "238", delta: "+12 vs yesterday", up: true, icon: Receipt, tint: "accent" },
-  { label: "Stock on Hand", value: "1,284 kg", delta: "−42 kg", up: false, icon: Package, tint: "primary" },
-  { label: "Spoilage Alerts", value: "5 items", delta: "needs review", up: false, icon: AlertTriangle, tint: "accent" },
-];
+const modeBadge: Record<PaymentMode, string> = {
+  cash: "bg-success/10 text-success hover:bg-success/15",
+  upi:  "bg-accent/15 text-[hsl(32_90%_35%)] hover:bg-accent/20",
+  card: "bg-slate-200/70 text-slate-700 hover:bg-slate-200",
+};
 
 export default function Dashboard() {
+  const today = new Date().toLocaleDateString("en-IN", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric",
+  });
+
+  const maxRevenue = Math.max(...topProducts.map((p) => p.revenue));
+
   return (
     <div className="space-y-6">
-      {/* Heading */}
-      <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+      {/* Greeting bar */}
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between animate-fade-in">
         <div>
-          <p className="text-sm font-medium text-muted-foreground">Sunday, 29 April 2026</p>
-          <h1 className="font-display text-3xl text-foreground md:text-4xl">Good morning, Ravi 🍎</h1>
-          <p className="mt-1 text-muted-foreground">Here's how FreshMart is performing today.</p>
+          <h1 className="font-display text-3xl text-foreground md:text-4xl">
+            Good Morning, Ramesh <span className="inline-block">👋</span>
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">Here's your shop snapshot for today.</p>
         </div>
-        <Badge className="w-fit bg-gradient-primary text-primary-foreground hover:opacity-90">
-          Shift: Morning · 7:00 – 14:00
-        </Badge>
+        <div className="flex items-center gap-3">
+          <p className="text-sm font-medium text-muted-foreground">{today}</p>
+          <Button variant="outline" size="icon" className="relative rounded-full">
+            <Bell className="h-4 w-4" />
+            <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-accent" />
+          </Button>
+        </div>
       </div>
 
-      {/* KPIs */}
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {kpis.map((k) => (
-          <Card key={k.label} className="border-border shadow-soft">
-            <CardContent className="p-5">
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">{k.label}</p>
-                  <p className="mt-2 font-display text-3xl text-foreground">{k.value}</p>
-                </div>
-                <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${k.tint === "primary" ? "bg-primary/10 text-primary" : "bg-accent/15 text-accent"}`}>
-                  <k.icon className="h-5 w-5" />
-                </div>
-              </div>
-              <div className={`mt-3 inline-flex items-center gap-1 text-xs font-semibold ${k.up ? "text-success" : "text-destructive"}`}>
-                {k.up ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowDownRight className="h-3.5 w-3.5" />}
-                {k.delta}
-              </div>
-            </CardContent>
-          </Card>
+      {/* Stat cards */}
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+        {stats.map((s, i) => (
+          <StatCard key={s.label} {...s} delay={80 + i * 70} />
         ))}
       </div>
 
-      {/* Charts */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2 border-border shadow-soft">
+      {/* Middle row */}
+      <div className="grid gap-4 lg:grid-cols-5">
+        <Card
+          className="lg:col-span-3 border-border shadow-soft animate-fade-in"
+          style={{ animationDelay: "560ms" }}
+        >
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle className="font-display text-xl">Weekly Sales</CardTitle>
-              <p className="text-sm text-muted-foreground">Revenue trend, last 7 days</p>
+              <CardTitle className="font-display text-xl">This Week's Overview</CardTitle>
+              <p className="text-sm text-muted-foreground">Sales, purchases & expenses by day</p>
             </div>
-            <Badge variant="secondary" className="bg-success/10 text-success">+22.1%</Badge>
+            <Badge variant="secondary" className="bg-success/10 text-success">+22% WoW</Badge>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={280}>
-              <AreaChart data={salesData}>
-                <defs>
-                  <linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.4} />
-                    <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
+            <ResponsiveContainer width="100%" height={300}>
+              <ComposedChart data={weeklySales} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
                 <XAxis dataKey="day" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v) => `₹${v / 1000}k`} />
@@ -109,86 +156,158 @@ export default function Dashboard() {
                     background: "hsl(var(--card))",
                     border: "1px solid hsl(var(--border))",
                     borderRadius: 12,
+                    fontSize: 12,
                   }}
-                  formatter={(v: number) => [`₹${v.toLocaleString()}`, "Sales"]}
+                  formatter={(v: number, name: string) => [fmtINR(v), name.charAt(0).toUpperCase() + name.slice(1)]}
                 />
-                <Area type="monotone" dataKey="sales" stroke="hsl(var(--primary))" strokeWidth={2.5} fill="url(#salesFill)" />
-              </AreaChart>
+                <Legend wrapperStyle={{ fontSize: 12 }} iconType="circle" />
+                <Bar dataKey="sales" name="Sales" fill="hsl(145 60% 38%)" radius={[6, 6, 0, 0]} barSize={18} />
+                <Bar dataKey="purchases" name="Purchases" fill="hsl(38 92% 55%)" radius={[6, 6, 0, 0]} barSize={18} />
+                <Line
+                  type="monotone"
+                  dataKey="expenses"
+                  name="Expenses"
+                  stroke="hsl(0 75% 55%)"
+                  strokeWidth={2.5}
+                  dot={{ r: 4, fill: "hsl(0 75% 55%)" }}
+                  activeDot={{ r: 6 }}
+                />
+              </ComposedChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
 
-        <Card className="border-border shadow-soft">
+        <Card
+          className="lg:col-span-2 border-border shadow-soft animate-fade-in"
+          style={{ animationDelay: "640ms" }}
+        >
           <CardHeader>
-            <CardTitle className="font-display text-xl">Top Sellers</CardTitle>
-            <p className="text-sm text-muted-foreground">By weight, today</p>
+            <CardTitle className="font-display text-xl">Recent Bills</CardTitle>
+            <p className="text-sm text-muted-foreground">Last 8 transactions</p>
           </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={280}>
-              <BarChart data={topProducts} layout="vertical" margin={{ left: 10 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" horizontal={false} />
-                <XAxis type="number" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis dataKey="name" type="category" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} width={110} />
-                <Tooltip
-                  contentStyle={{
-                    background: "hsl(var(--card))",
-                    border: "1px solid hsl(var(--border))",
-                    borderRadius: 12,
-                  }}
-                  formatter={(v: number) => [`${v} kg`, "Sold"]}
-                />
-                <Bar dataKey="kg" fill="hsl(var(--accent))" radius={[0, 6, 6, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+          <CardContent className="p-0">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-y border-border bg-muted/40 text-left text-xs uppercase tracking-wider text-muted-foreground">
+                    <th className="px-4 py-2.5 font-medium">Bill No</th>
+                    <th className="px-2 py-2.5 font-medium">Time</th>
+                    <th className="px-2 py-2.5 font-medium text-center">Items</th>
+                    <th className="px-2 py-2.5 font-medium text-right">Amount</th>
+                    <th className="px-4 py-2.5 font-medium text-right">Mode</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentBills.map((b) => (
+                    <tr key={b.billNo} className="border-b border-border/60 last:border-0 hover:bg-muted/30">
+                      <td className="px-4 py-3 font-medium text-foreground">{b.billNo}</td>
+                      <td className="px-2 py-3 text-muted-foreground">{b.time}</td>
+                      <td className="px-2 py-3 text-center text-muted-foreground">{b.items}</td>
+                      <td className="px-2 py-3 text-right font-semibold text-foreground">{fmtINR(b.total)}</td>
+                      <td className="px-4 py-3 text-right">
+                        <Badge className={`uppercase text-[10px] ${modeBadge[b.paymentMode]}`}>
+                          {b.paymentMode}
+                        </Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Lower row */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2 border-border shadow-soft">
+      {/* Bottom row */}
+      <div className="grid gap-4 lg:grid-cols-5">
+        <Card
+          className="lg:col-span-3 border-border shadow-soft animate-fade-in"
+          style={{ animationDelay: "720ms" }}
+        >
           <CardHeader>
-            <CardTitle className="font-display text-xl">Recent Bills</CardTitle>
+            <CardTitle className="font-display text-xl">Top Products</CardTitle>
+            <p className="text-sm text-muted-foreground">Bestsellers by revenue today</p>
           </CardHeader>
-          <CardContent className="p-0">
-            <div className="divide-y divide-border">
-              {[
-                { id: "INV-2261", items: 6, amount: 824, time: "11:42 AM", mode: "UPI" },
-                { id: "INV-2260", items: 3, amount: 312, time: "11:38 AM", mode: "Cash" },
-                { id: "INV-2259", items: 9, amount: 1450, time: "11:30 AM", mode: "Card" },
-                { id: "INV-2258", items: 2, amount: 184, time: "11:24 AM", mode: "Cash" },
-                { id: "INV-2257", items: 5, amount: 612, time: "11:18 AM", mode: "UPI" },
-              ].map((b) => (
-                <div key={b.id} className="flex items-center justify-between px-6 py-3.5 hover:bg-muted/40">
-                  <div>
-                    <p className="font-medium text-foreground">{b.id}</p>
-                    <p className="text-xs text-muted-foreground">{b.items} items · {b.time}</p>
+          <CardContent className="space-y-3">
+            {topProducts.map((p, i) => {
+              const pct = (p.revenue / maxRevenue) * 100;
+              return (
+                <div
+                  key={p.name}
+                  className="flex items-center gap-4 rounded-xl border border-border/70 bg-card p-3 transition-colors hover:bg-muted/30"
+                >
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 font-display text-sm font-bold text-primary">
+                    {i + 1}
                   </div>
-                  <div className="text-right">
-                    <p className="font-display text-lg text-foreground">₹{b.amount}</p>
-                    <Badge variant="secondary" className="text-[10px]">{b.mode}</Badge>
+                  <div className="text-2xl">{p.emoji}</div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="truncate font-medium text-foreground">{p.name}</p>
+                      <p className="shrink-0 text-sm text-muted-foreground">{p.unitsSold} sold</p>
+                    </div>
+                    <div className="mt-2 flex items-center gap-3">
+                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+                        <div
+                          className="h-full origin-left rounded-full bg-gradient-to-r from-primary to-primary-glow animate-grow-x"
+                          style={{ width: `${pct}%`, animationDelay: `${800 + i * 100}ms` }}
+                        />
+                      </div>
+                      <p className="w-16 shrink-0 text-right text-sm font-semibold text-foreground">
+                        {fmtINR(p.revenue)}
+                      </p>
+                    </div>
                   </div>
+                  <Badge variant="secondary" className="shrink-0 bg-success/10 text-success">
+                    {p.margin}% margin
+                  </Badge>
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </CardContent>
         </Card>
 
-        <Card className="border-border shadow-soft">
-          <CardHeader>
-            <CardTitle className="font-display text-xl">Low Stock</CardTitle>
-            <p className="text-sm text-muted-foreground">Reorder before evening</p>
+        <Card
+          className="lg:col-span-2 border-border shadow-soft animate-fade-in"
+          style={{ animationDelay: "800ms" }}
+        >
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle className="font-display text-xl">Stock Alerts</CardTitle>
+              <p className="text-sm text-muted-foreground">Reorder before evening</p>
+            </div>
+            <Badge className="bg-destructive/10 text-destructive hover:bg-destructive/15">
+              {lowStockProducts.length} items
+            </Badge>
           </CardHeader>
           <CardContent className="space-y-3">
-            {lowStock.map((s) => (
-              <div key={s.name} className="flex items-center justify-between rounded-xl border border-border bg-muted/30 px-4 py-3">
-                <div>
-                  <p className="font-medium text-foreground">{s.name}</p>
-                  <p className="text-xs text-muted-foreground">Available: {s.stock}</p>
+            {lowStockProducts.map((s) => (
+              <div
+                key={s.name}
+                className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-3"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="text-2xl">{s.emoji}</div>
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-foreground">{s.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {s.stock} {s.unit} · threshold {s.threshold}
+                    </p>
+                  </div>
                 </div>
-                <Badge className={s.level === "critical" ? "bg-destructive/10 text-destructive hover:bg-destructive/15" : "bg-accent/15 text-accent-foreground hover:bg-accent/20"}>
-                  {s.level}
-                </Badge>
+                <div className="flex shrink-0 items-center gap-2">
+                  <Badge
+                    className={
+                      s.status === "out"
+                        ? "bg-destructive/10 text-destructive hover:bg-destructive/15"
+                        : "bg-accent/15 text-[hsl(32_90%_32%)] hover:bg-accent/20"
+                    }
+                  >
+                    {s.status === "out" ? "Out" : "Low"}
+                  </Badge>
+                  <Button size="sm" variant="outline" className="h-8 gap-1">
+                    <Plus className="h-3.5 w-3.5" /> Restock
+                  </Button>
+                </div>
               </div>
             ))}
           </CardContent>

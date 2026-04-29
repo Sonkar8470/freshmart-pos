@@ -71,3 +71,27 @@ export const lowStockProducts: LowStockProduct[] = [
   { name: "Avocado", emoji: "🥑", stock: 2, unit: "kg", threshold: 6, status: "low" },
   { name: "Cherries", emoji: "🍒", stock: 0, unit: "kg", threshold: 4, status: "out" },
 ];
+
+export interface PosProduct {
+  id: string;
+  name: string;
+  emoji: string;
+  price: number;
+  unit: string;
+  stock: number;
+}
+
+export const posProducts: PosProduct[] = [
+  { id: "p1",  name: "Apple",       emoji: "🍎", price: 180, unit: "kg",     stock: 12.5 },
+  { id: "p2",  name: "Mango",       emoji: "🥭", price: 90,  unit: "kg",     stock: 8 },
+  { id: "p3",  name: "Banana",      emoji: "🍌", price: 40,  unit: "dozen",  stock: 3 },
+  { id: "p4",  name: "Grapes",      emoji: "🍇", price: 120, unit: "kg",     stock: 2.2 },
+  { id: "p5",  name: "Orange",      emoji: "🍊", price: 80,  unit: "kg",     stock: 6.5 },
+  { id: "p6",  name: "Papaya",      emoji: "🍈", price: 60,  unit: "kg",     stock: 0 },
+  { id: "p7",  name: "Watermelon",  emoji: "🍉", price: 35,  unit: "kg",     stock: 18 },
+  { id: "p8",  name: "Strawberry",  emoji: "🍓", price: 220, unit: "box",    stock: 4 },
+  { id: "p9",  name: "Pineapple",   emoji: "🍍", price: 80,  unit: "piece",  stock: 7 },
+  { id: "p10", name: "Pomegranate", emoji: "🔴", price: 150, unit: "kg",     stock: 3.5 },
+  { id: "p11", name: "Kiwi",        emoji: "🥝", price: 30,  unit: "piece",  stock: 24 },
+  { id: "p12", name: "Coconut",     emoji: "🥥", price: 45,  unit: "piece",  stock: 15 },
+];

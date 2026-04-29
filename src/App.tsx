@@ -8,6 +8,7 @@ import NotFound from "./pages/NotFound";
 import AppLayout from "./components/layout/AppLayout";
 import Dashboard from "./pages/Dashboard";
 import Placeholder from "./pages/Placeholder";
+import Pos from "./pages/Pos";
 
 const queryClient = new QueryClient();
 
@@ -21,7 +22,7 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route element={<AppLayout />}>
             <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/pos" element={<Placeholder title="POS Billing" description="Quick-bill counter for weighing, scanning and printing receipts." />} />
+            <Route path="/pos" element={<Pos />} />
             <Route path="/inventory" element={<Placeholder title="Inventory" description="Track stock, batches, spoilage and reorder points." />} />
             <Route path="/purchases" element={<Placeholder title="Purchases" description="Record supplier purchases, invoices and crate intake." />} />
             <Route path="/cash" element={<Placeholder title="Cash & Expenses" description="Reconcile cash, UPI takings and daily expenses." />} />

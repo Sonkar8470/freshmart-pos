@@ -31,10 +31,13 @@ const items = [
 ];
 
 export function AppSidebar() {
-  const { state } = useSidebar();
+  const { state, isMobile, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed";
   const { pathname } = useLocation();
   const isActive = (path: string) => pathname === path || pathname.startsWith(path + "/");
+  const handleMenuSelect = () => {
+    if (isMobile) setOpenMobile(false);
+  };
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
@@ -69,7 +72,7 @@ export function AppSidebar() {
                     tooltip={item.title}
                     className="data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground data-[active=true]:border-l-2 data-[active=true]:border-sidebar-primary"
                   >
-                    <NavLink to={item.url} className="flex items-center gap-3">
+                    <NavLink to={item.url} className="flex items-center gap-3" onClick={handleMenuSelect}>
                       <item.icon className="h-5 w-5" />
                       <span>{item.title}</span>
                     </NavLink>

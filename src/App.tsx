@@ -9,6 +9,10 @@ import AppLayout from "./components/layout/AppLayout";
 import Dashboard from "./pages/Dashboard";
 import Placeholder from "./pages/Placeholder";
 import Pos from "./pages/Pos";
+import Inventory from "./pages/Inventory";
+import Purchases from "./pages/Purchases";
+import Cash from "./pages/Cash";
+import Reports from "./pages/Reports";
 
 const queryClient = new QueryClient();
 
@@ -23,10 +27,10 @@ const App = () => (
           <Route element={<AppLayout />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/pos" element={<Pos />} />
-            <Route path="/inventory" element={<Placeholder title="Inventory" description="Track stock, batches, spoilage and reorder points." />} />
-            <Route path="/purchases" element={<Placeholder title="Purchases" description="Record supplier purchases, invoices and crate intake." />} />
-            <Route path="/cash" element={<Placeholder title="Cash & Expenses" description="Reconcile cash, UPI takings and daily expenses." />} />
-            <Route path="/reports" element={<Placeholder title="Reports" description="Revenue, margins and category performance over time." />} />
+            <Route path="/inventory" element={<Inventory />} />
+            <Route path="/purchases" element={<Purchases />} />
+            <Route path="/cash" element={<Cash />} />
+            <Route path="/reports" element={<Reports />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>

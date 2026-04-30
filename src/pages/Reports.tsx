@@ -337,30 +337,32 @@ export default function Reports() {
             <CardTitle className="font-display text-xl">Supplier Purchase Analysis</CardTitle>
           </CardHeader>
           <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Supplier Name</TableHead>
-                  <TableHead>Bills</TableHead>
-                  <TableHead>Total Value</TableHead>
-                  <TableHead>Paid</TableHead>
-                  <TableHead>Outstanding</TableHead>
-                  <TableHead>% of Total Purchases</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {supplierAnalysis.map((s) => (
-                  <TableRow key={s.name}>
-                    <TableCell className="font-medium">{s.name}</TableCell>
-                    <TableCell>{s.bills}</TableCell>
-                    <TableCell>{fmtINR(s.totalValue)}</TableCell>
-                    <TableCell>{fmtINR(s.paid)}</TableCell>
-                    <TableCell className="font-semibold text-destructive">{fmtINR(s.outstanding)}</TableCell>
-                    <TableCell>{((s.totalValue / purchaseBase) * 100).toFixed(1)}%</TableCell>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Supplier Name</TableHead>
+                    <TableHead>Bills</TableHead>
+                    <TableHead>Total Value</TableHead>
+                    <TableHead>Paid</TableHead>
+                    <TableHead>Outstanding</TableHead>
+                    <TableHead>% of Total Purchases</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {supplierAnalysis.map((s) => (
+                    <TableRow key={s.name}>
+                      <TableCell className="font-medium whitespace-nowrap">{s.name}</TableCell>
+                      <TableCell>{s.bills}</TableCell>
+                      <TableCell className="whitespace-nowrap">{fmtINR(s.totalValue)}</TableCell>
+                      <TableCell className="whitespace-nowrap">{fmtINR(s.paid)}</TableCell>
+                      <TableCell className="font-semibold text-destructive whitespace-nowrap">{fmtINR(s.outstanding)}</TableCell>
+                      <TableCell>{((s.totalValue / purchaseBase) * 100).toFixed(1)}%</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           </CardContent>
         </Card>
       </div>

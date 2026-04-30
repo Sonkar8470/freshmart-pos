@@ -256,40 +256,42 @@ export default function Reports() {
           <CardTitle className="font-display text-xl">Top Products</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Rank</TableHead>
-                <TableHead>Product</TableHead>
-                <TableHead>Units Sold</TableHead>
-                <TableHead>Revenue (₹)</TableHead>
-                <TableHead>Revenue Bar</TableHead>
-                <TableHead>Gross Margin %</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {topProducts.map((p) => {
-                const pct = (p.revenue / maxRevenue) * 100;
-                return (
-                  <TableRow key={p.rank}>
-                    <TableCell className="font-semibold">{p.rank}</TableCell>
-                    <TableCell className="font-medium">
-                      <span className="mr-2 text-lg">{p.emoji}</span>
-                      {p.name}
-                    </TableCell>
-                    <TableCell>{p.unitsSold}</TableCell>
-                    <TableCell>{fmtINR(p.revenue)}</TableCell>
-                    <TableCell className="min-w-[180px]">
-                      <div className="h-2 overflow-hidden rounded-full bg-muted">
-                        <div className="h-full rounded-full bg-[hsl(145_60%_38%)]" style={{ width: `${pct}%` }} />
-                      </div>
-                    </TableCell>
-                    <TableCell>{p.margin}%</TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Rank</TableHead>
+                  <TableHead>Product</TableHead>
+                  <TableHead>Units Sold</TableHead>
+                  <TableHead>Revenue (₹)</TableHead>
+                  <TableHead>Revenue Bar</TableHead>
+                  <TableHead>Gross Margin %</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {topProducts.map((p) => {
+                  const pct = (p.revenue / maxRevenue) * 100;
+                  return (
+                    <TableRow key={p.rank}>
+                      <TableCell className="font-semibold">{p.rank}</TableCell>
+                      <TableCell className="font-medium whitespace-nowrap">
+                        <span className="mr-2 text-lg">{p.emoji}</span>
+                        {p.name}
+                      </TableCell>
+                      <TableCell>{p.unitsSold}</TableCell>
+                      <TableCell className="whitespace-nowrap">{fmtINR(p.revenue)}</TableCell>
+                      <TableCell className="min-w-[180px]">
+                        <div className="h-2 overflow-hidden rounded-full bg-muted">
+                          <div className="h-full rounded-full bg-[hsl(145_60%_38%)]" style={{ width: `${pct}%` }} />
+                        </div>
+                      </TableCell>
+                      <TableCell>{p.margin}%</TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
 

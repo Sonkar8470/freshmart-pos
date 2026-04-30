@@ -281,72 +281,74 @@ export default function Inventory() {
 
       <Card className="border-border shadow-soft">
         <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Status</TableHead>
-                <TableHead>Product</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Unit</TableHead>
-                <TableHead>Current Stock</TableHead>
-                <TableHead>Threshold</TableHead>
-                <TableHead>Sell Price (₹)</TableHead>
-                <TableHead>Buy Rate (₹)</TableHead>
-                <TableHead>Last Received</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredProducts.map((p) => {
-                const status = getStatus(p);
-                return (
-                  <TableRow key={p.id}>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <span className={`h-2.5 w-2.5 rounded-full ${statusMeta[status].dot}`} />
-                        <span className={`text-xs font-medium ${statusMeta[status].tone}`}>{statusMeta[status].label}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="font-semibold text-foreground">
-                      <span className="mr-2 text-lg">{p.emoji}</span>
-                      {p.name}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="secondary">{p.category}</Badge>
-                    </TableCell>
-                    <TableCell>{p.unit}</TableCell>
-                    <TableCell className={p.stock === 0 ? "font-bold text-destructive" : "font-bold"}>
-                      {Number.isInteger(p.stock) ? p.stock : p.stock.toFixed(2)}
-                    </TableCell>
-                    <TableCell>{p.threshold}</TableCell>
-                    <TableCell>{fmtINR(p.sellPrice)}</TableCell>
-                    <TableCell>{fmtINR(p.buyRate)}</TableCell>
-                    <TableCell>{p.lastReceived}</TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
-                        <Button variant="outline" size="sm" className="h-8 gap-1 px-2 text-xs" onClick={() => openEditPriceModal(p)}>
-                          <Pencil className="h-3.5 w-3.5" /> Edit
-                        </Button>
-                        <Button variant="outline" size="sm" className="h-8 gap-1 px-2 text-xs text-[hsl(32_90%_38%)]" onClick={() => openSpoilageModal(p)}>
-                          <Trash2 className="h-3.5 w-3.5" /> Spoilage
-                        </Button>
-                        <Button size="sm" className="h-8 gap-1 bg-[hsl(145_60%_38%)] px-2 text-xs text-white hover:bg-[hsl(145_60%_34%)]" onClick={() => quickAddStock(p.id, p.unit)}>
-                          <Plus className="h-3.5 w-3.5" /> + Stock
-                        </Button>
-                      </div>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Product</TableHead>
+                  <TableHead>Category</TableHead>
+                  <TableHead>Unit</TableHead>
+                  <TableHead>Current Stock</TableHead>
+                  <TableHead>Threshold</TableHead>
+                  <TableHead>Sell Price (₹)</TableHead>
+                  <TableHead>Buy Rate (₹)</TableHead>
+                  <TableHead>Last Received</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredProducts.map((p) => {
+                  const status = getStatus(p);
+                  return (
+                    <TableRow key={p.id}>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <span className={`h-2.5 w-2.5 rounded-full ${statusMeta[status].dot}`} />
+                          <span className={`text-xs font-medium ${statusMeta[status].tone}`}>{statusMeta[status].label}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="font-semibold text-foreground whitespace-nowrap">
+                        <span className="mr-2 text-lg">{p.emoji}</span>
+                        {p.name}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="secondary">{p.category}</Badge>
+                      </TableCell>
+                      <TableCell>{p.unit}</TableCell>
+                      <TableCell className={p.stock === 0 ? "font-bold text-destructive" : "font-bold"}>
+                        {Number.isInteger(p.stock) ? p.stock : p.stock.toFixed(2)}
+                      </TableCell>
+                      <TableCell>{p.threshold}</TableCell>
+                      <TableCell>{fmtINR(p.sellPrice)}</TableCell>
+                      <TableCell>{fmtINR(p.buyRate)}</TableCell>
+                      <TableCell className="whitespace-nowrap">{p.lastReceived}</TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-2">
+                          <Button variant="outline" size="sm" className="h-8 gap-1 px-2 text-xs" onClick={() => openEditPriceModal(p)}>
+                            <Pencil className="h-3.5 w-3.5" /> Edit
+                          </Button>
+                          <Button variant="outline" size="sm" className="h-8 gap-1 px-2 text-xs text-[hsl(32_90%_38%)]" onClick={() => openSpoilageModal(p)}>
+                            <Trash2 className="h-3.5 w-3.5" /> Spoilage
+                          </Button>
+                          <Button size="sm" className="h-8 gap-1 bg-[hsl(145_60%_38%)] px-2 text-xs text-white hover:bg-[hsl(145_60%_34%)]" onClick={() => quickAddStock(p.id, p.unit)}>
+                            <Plus className="h-3.5 w-3.5" /> + Stock
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+                {filteredProducts.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={10} className="py-10 text-center text-muted-foreground">
+                      No products match the current filters.
                     </TableCell>
                   </TableRow>
-                );
-              })}
-              {filteredProducts.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={10} className="py-10 text-center text-muted-foreground">
-                    No products match the current filters.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
 

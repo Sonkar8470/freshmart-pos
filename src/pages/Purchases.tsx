@@ -481,59 +481,61 @@ export default function Purchases() {
           )}
           <Card className="border-border shadow-soft">
             <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Invoice No</TableHead>
-                    <TableHead className="hidden md:table-cell">Date</TableHead>
-                    <TableHead>Supplier Name</TableHead>
-                    <TableHead className="hidden md:table-cell">Items</TableHead>
-                    <TableHead>Total Value (₹)</TableHead>
-                    <TableHead className="hidden md:table-cell">Amount Paid (₹)</TableHead>
-                    <TableHead>Outstanding (₹)</TableHead>
-                    <TableHead className="hidden sm:table-cell">Status</TableHead>
-                    <TableHead className="text-right">View</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {historyRows.map((p) => (
-                    <TableRow key={p.id}>
-                      <TableCell className="font-medium">
-                        <div>{p.invoiceNo}</div>
-                        <div className="text-xs text-muted-foreground md:hidden">{toDisplayDate(p.date)}</div>
-                      </TableCell>
-                      <TableCell className="hidden md:table-cell">{toDisplayDate(p.date)}</TableCell>
-                      <TableCell>
-                        <div>{p.supplierName}</div>
-                        <div className="mt-1 sm:hidden">
-                          <Badge className={statusTone[p.status]}>{p.status}</Badge>
-                        </div>
-                      </TableCell>
-                      <TableCell className="hidden md:table-cell">{p.items}</TableCell>
-                      <TableCell>{fmtINR(p.totalValue)}</TableCell>
-                      <TableCell className="hidden md:table-cell">{fmtINR(p.amountPaid)}</TableCell>
-                      <TableCell className={p.outstanding > 0 ? "font-semibold text-destructive" : "font-semibold"}>
-                        {fmtINR(p.outstanding)}
-                      </TableCell>
-                      <TableCell className="hidden sm:table-cell">
-                        <Badge className={statusTone[p.status]}>{p.status}</Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button variant="outline" size="sm" onClick={() => setSelectedPurchase(p)}>
-                          <Eye className="mr-1 h-3.5 w-3.5" /> View
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                  {historyRows.length === 0 && (
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
                     <TableRow>
-                      <TableCell colSpan={9} className="py-10 text-center text-muted-foreground">
-                        No purchases found.
-                      </TableCell>
+                      <TableHead>Invoice No</TableHead>
+                      <TableHead className="hidden md:table-cell">Date</TableHead>
+                      <TableHead>Supplier Name</TableHead>
+                      <TableHead className="hidden md:table-cell">Items</TableHead>
+                      <TableHead>Total Value (₹)</TableHead>
+                      <TableHead className="hidden md:table-cell">Amount Paid (₹)</TableHead>
+                      <TableHead>Outstanding (₹)</TableHead>
+                      <TableHead className="hidden sm:table-cell">Status</TableHead>
+                      <TableHead className="text-right">View</TableHead>
                     </TableRow>
-                  )}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {historyRows.map((p) => (
+                      <TableRow key={p.id}>
+                        <TableCell className="font-medium">
+                          <div>{p.invoiceNo}</div>
+                          <div className="text-xs text-muted-foreground md:hidden">{toDisplayDate(p.date)}</div>
+                        </TableCell>
+                        <TableCell className="hidden md:table-cell">{toDisplayDate(p.date)}</TableCell>
+                        <TableCell>
+                          <div>{p.supplierName}</div>
+                          <div className="mt-1 sm:hidden">
+                            <Badge className={statusTone[p.status]}>{p.status}</Badge>
+                          </div>
+                        </TableCell>
+                        <TableCell className="hidden md:table-cell">{p.items}</TableCell>
+                        <TableCell>{fmtINR(p.totalValue)}</TableCell>
+                        <TableCell className="hidden md:table-cell">{fmtINR(p.amountPaid)}</TableCell>
+                        <TableCell className={p.outstanding > 0 ? "font-semibold text-destructive" : "font-semibold"}>
+                          {fmtINR(p.outstanding)}
+                        </TableCell>
+                        <TableCell className="hidden sm:table-cell">
+                          <Badge className={statusTone[p.status]}>{p.status}</Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Button variant="outline" size="sm" onClick={() => setSelectedPurchase(p)}>
+                            <Eye className="mr-1 h-3.5 w-3.5" /> View
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                    {historyRows.length === 0 && (
+                      <TableRow>
+                        <TableCell colSpan={9} className="py-10 text-center text-muted-foreground">
+                          No purchases found.
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>

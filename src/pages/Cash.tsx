@@ -485,32 +485,34 @@ export default function Cash() {
           <CardTitle className="font-display text-xl">Today's Entries</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Time</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Description</TableHead>
-                <TableHead>Amount (₹)</TableHead>
-                <TableHead>Mode</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {entries.map((e) => (
-                <TableRow key={e.id}>
-                  <TableCell>{e.time}</TableCell>
-                  <TableCell>
-                    <Badge className={typeBadge[e.type]}>{e.type}</Badge>
-                  </TableCell>
-                  <TableCell>{e.category}</TableCell>
-                  <TableCell>{e.description}</TableCell>
-                  <TableCell className="font-semibold">{fmtINR(e.amount)}</TableCell>
-                  <TableCell>{e.mode}</TableCell>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Time</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Category</TableHead>
+                  <TableHead>Description</TableHead>
+                  <TableHead>Amount (₹)</TableHead>
+                  <TableHead>Mode</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {entries.map((e) => (
+                  <TableRow key={e.id}>
+                    <TableCell className="whitespace-nowrap">{e.time}</TableCell>
+                    <TableCell>
+                      <Badge className={typeBadge[e.type]}>{e.type}</Badge>
+                    </TableCell>
+                    <TableCell>{e.category}</TableCell>
+                    <TableCell>{e.description}</TableCell>
+                    <TableCell className="font-semibold whitespace-nowrap">{fmtINR(e.amount)}</TableCell>
+                    <TableCell>{e.mode}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
           <div className="flex justify-end border-t border-border px-4 py-3">
             <p className="text-sm text-muted-foreground">
               Running total outflows:{" "}

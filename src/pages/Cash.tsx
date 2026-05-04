@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +29,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -117,6 +125,7 @@ const typeBadge: Record<EntryType, string> = {
   Withdrawal: "bg-accent/15 text-[hsl(32_90%_35%)] hover:bg-accent/20",
   Advance: "bg-blue-100 text-blue-700 hover:bg-blue-100",
 };
+const ENTRIES_PER_PAGE = 8;
 
 export default function Cash() {
   const [entries, setEntries] = useState<CashEntry[]>(initialEntries);
@@ -137,6 +146,7 @@ export default function Cash() {
   const [staffName, setStaffName] = useState<"Ramesh" | "Priya" | "Sunil" | "">("");
   const [advanceAmount, setAdvanceAmount] = useState("");
   const [advanceNotes, setAdvanceNotes] = useState("");
+  const [entriesPage, setEntriesPage] = useState(1);
 
   const openingBalance = 2000;
   const cashSalesToday = 8545;
@@ -159,12 +169,21 @@ export default function Cash() {
     () => entries.reduce((sum, e) => sum + e.amount, 0),
     [entries]
   );
+  const entryPages = Math.max(1, Math.ceil(entries.length / ENTRIES_PER_PAGE));
+  const visibleEntries = useMemo(() => {
+    const start = (entriesPage - 1) * ENTRIES_PER_PAGE;
+    return entries.slice(start, start + ENTRIES_PER_PAGE);
+  }, [entries, entriesPage]);
 
   const variance = useMemo(() => {
     const actual = Number(actualCounted);
     if (!Number.isFinite(actual)) return null;
     return Number((expectedDrawer - actual).toFixed(2));
   }, [actualCounted, expectedDrawer]);
+
+  useEffect(() => {
+    setEntriesPage((prev) => Math.min(prev, entryPages));
+  }, [entryPages]);
 
   const saveExpense = () => {
     const amount = Number(expenseAmount);
@@ -497,7 +516,7 @@ export default function Cash() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {entries.map((e) => (
+              {visibleEntries.map((e) => (
                 <TableRow key={e.id}>
                   <TableCell>{e.time}</TableCell>
                   <TableCell>
@@ -511,6 +530,48 @@ export default function Cash() {
               ))}
             </TableBody>
           </Table>
+          {entries.length > 0 && entryPages > 1 && (
+            <div className="border-t border-border px-3 py-2">
+              <Pagination className="mx-0 w-auto justify-end">
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (entriesPage > 1) setEntriesPage((p) => p - 1);
+                      }}
+                      className={entriesPage === 1 ? "pointer-events-none opacity-50" : ""}
+                    />
+                  </PaginationItem>
+                  {Array.from({ length: entryPages }, (_, i) => i + 1).map((page) => (
+                    <PaginationItem key={page}>
+                      <PaginationLink
+                        href="#"
+                        isActive={entriesPage === page}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setEntriesPage(page);
+                        }}
+                      >
+                        {page}
+                      </PaginationLink>
+                    </PaginationItem>
+                  ))}
+                  <PaginationItem>
+                    <PaginationNext
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (entriesPage < entryPages) setEntriesPage((p) => p + 1);
+                      }}
+                      className={entriesPage === entryPages ? "pointer-events-none opacity-50" : ""}
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
+            </div>
+          )}
           <div className="flex justify-end border-t border-border px-4 py-3">
             <p className="text-sm text-muted-foreground">
               Running total outflows:{" "}

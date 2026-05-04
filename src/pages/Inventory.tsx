@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +29,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import { Textarea } from "@/components/ui/textarea";
 
 type ProductCategory = "Local" | "Imported";
@@ -78,6 +86,7 @@ const statusMeta: Record<ProductStatus, { label: string; dot: string; tone: stri
   "low-stock": { label: "Low Stock", dot: "bg-[hsl(38_92%_50%)]", tone: "text-[hsl(32_90%_38%)]" },
   "out-of-stock": { label: "Out of Stock", dot: "bg-[hsl(0_75%_55%)]", tone: "text-[hsl(0_70%_45%)]" },
 };
+const ITEMS_PER_PAGE = 8;
 
 export default function Inventory() {
   const [products, setProducts] = useState<InventoryProduct[]>(initialProducts);
@@ -104,6 +113,7 @@ export default function Inventory() {
   const [newThreshold, setNewThreshold] = useState("");
 
   const [newPrice, setNewPrice] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
 
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
@@ -121,6 +131,20 @@ export default function Inventory() {
     const outOfStock = products.filter((p) => getStatus(p) === "out-of-stock").length;
     return { total: products.length, inStock, lowStock, outOfStock };
   }, [products]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / ITEMS_PER_PAGE));
+  const pageStart = (currentPage - 1) * ITEMS_PER_PAGE;
+  const paginatedProducts = filteredProducts.slice(pageStart, pageStart + ITEMS_PER_PAGE);
+  const visibleFrom = filteredProducts.length === 0 ? 0 : pageStart + 1;
+  const visibleTo = Math.min(pageStart + ITEMS_PER_PAGE, filteredProducts.length);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, categoryFilter, statusFilter]);
+
+  useEffect(() => {
+    setCurrentPage((prev) => Math.min(prev, totalPages));
+  }, [totalPages]);
 
   const openSpoilageModal = (product: InventoryProduct) => {
     setActiveProduct(product);
@@ -297,7 +321,7 @@ export default function Inventory() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredProducts.map((p) => {
+              {paginatedProducts.map((p) => {
                 const status = getStatus(p);
                 return (
                   <TableRow key={p.id}>
@@ -347,6 +371,53 @@ export default function Inventory() {
               )}
             </TableBody>
           </Table>
+          {filteredProducts.length > 0 && (
+            <div className="flex flex-col gap-3 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-muted-foreground">
+                Showing {visibleFrom}-{visibleTo} of {filteredProducts.length} products
+              </p>
+              <Pagination className="mx-0 w-auto justify-end">
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (currentPage > 1) setCurrentPage((p) => p - 1);
+                      }}
+                      className={currentPage === 1 ? "pointer-events-none opacity-50" : ""}
+                    />
+                  </PaginationItem>
+
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                    <PaginationItem key={page}>
+                      <PaginationLink
+                        href="#"
+                        isActive={currentPage === page}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setCurrentPage(page);
+                        }}
+                      >
+                        {page}
+                      </PaginationLink>
+                    </PaginationItem>
+                  ))}
+
+                  <PaginationItem>
+                    <PaginationNext
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (currentPage < totalPages) setCurrentPage((p) => p + 1);
+                      }}
+                      className={currentPage === totalPages ? "pointer-events-none opacity-50" : ""}
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
+            </div>
+          )}
         </CardContent>
       </Card>
 

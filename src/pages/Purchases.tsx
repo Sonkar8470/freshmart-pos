@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Eye, PhoneCall, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +30,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type PurchaseStatus = "Paid" | "Partial" | "Pending";
@@ -243,6 +251,8 @@ const statusTone: Record<PurchaseStatus, string> = {
   Partial: "bg-accent/15 text-[hsl(32_90%_35%)] hover:bg-accent/20",
   Pending: "bg-destructive/10 text-destructive hover:bg-destructive/15",
 };
+const HISTORY_PER_PAGE = 5;
+const SUPPLIERS_PER_PAGE = 6;
 
 export default function Purchases() {
   const [activeTab, setActiveTab] = useState("history");
@@ -265,11 +275,35 @@ export default function Purchases() {
   const [newRows, setNewRows] = useState<NewPurchaseRow[]>([
     { id: "row-1", productId: initialProducts[0].id, qty: "", rate: String(initialProducts[0].defaultRate) },
   ]);
+  const [historyPage, setHistoryPage] = useState(1);
+  const [suppliersPage, setSuppliersPage] = useState(1);
 
   const historyRows = useMemo(() => {
     if (!historySupplierFilter) return purchases;
     return purchases.filter((p) => p.supplierId === historySupplierFilter);
   }, [purchases, historySupplierFilter]);
+  const historyPages = Math.max(1, Math.ceil(historyRows.length / HISTORY_PER_PAGE));
+  const suppliersPages = Math.max(1, Math.ceil(suppliers.length / SUPPLIERS_PER_PAGE));
+  const visibleHistoryRows = useMemo(() => {
+    const start = (historyPage - 1) * HISTORY_PER_PAGE;
+    return historyRows.slice(start, start + HISTORY_PER_PAGE);
+  }, [historyRows, historyPage]);
+  const visibleSuppliers = useMemo(() => {
+    const start = (suppliersPage - 1) * SUPPLIERS_PER_PAGE;
+    return suppliers.slice(start, start + SUPPLIERS_PER_PAGE);
+  }, [suppliers, suppliersPage]);
+
+  useEffect(() => {
+    setHistoryPage(1);
+  }, [historySupplierFilter]);
+
+  useEffect(() => {
+    setHistoryPage((prev) => Math.min(prev, historyPages));
+  }, [historyPages]);
+
+  useEffect(() => {
+    setSuppliersPage((prev) => Math.min(prev, suppliersPages));
+  }, [suppliersPages]);
 
   const rowLineTotal = (r: NewPurchaseRow) => {
     const qty = Number(r.qty);
@@ -496,7 +530,7 @@ export default function Purchases() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {historyRows.map((p) => (
+                  {visibleHistoryRows.map((p) => (
                     <TableRow key={p.id}>
                       <TableCell className="font-medium">
                         <div>{p.invoiceNo}</div>
@@ -534,13 +568,55 @@ export default function Purchases() {
                   )}
                 </TableBody>
               </Table>
+              {historyRows.length > 0 && historyPages > 1 && (
+                <div className="border-t border-border px-3 py-2">
+                  <Pagination className="mx-0 w-auto justify-end">
+                    <PaginationContent>
+                      <PaginationItem>
+                        <PaginationPrevious
+                          href="#"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            if (historyPage > 1) setHistoryPage((p) => p - 1);
+                          }}
+                          className={historyPage === 1 ? "pointer-events-none opacity-50" : ""}
+                        />
+                      </PaginationItem>
+                      {Array.from({ length: historyPages }, (_, i) => i + 1).map((page) => (
+                        <PaginationItem key={page}>
+                          <PaginationLink
+                            href="#"
+                            isActive={historyPage === page}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setHistoryPage(page);
+                            }}
+                          >
+                            {page}
+                          </PaginationLink>
+                        </PaginationItem>
+                      ))}
+                      <PaginationItem>
+                        <PaginationNext
+                          href="#"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            if (historyPage < historyPages) setHistoryPage((p) => p + 1);
+                          }}
+                          className={historyPage === historyPages ? "pointer-events-none opacity-50" : ""}
+                        />
+                      </PaginationItem>
+                    </PaginationContent>
+                  </Pagination>
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
 
         <TabsContent value="suppliers">
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {suppliers.map((s) => (
+            {visibleSuppliers.map((s) => (
               <Card key={s.id} className="border-border shadow-soft">
                 <CardHeader className="pb-3">
                   <CardTitle className="font-display text-xl">{s.name}</CardTitle>
@@ -582,6 +658,48 @@ export default function Purchases() {
               </Card>
             ))}
           </div>
+          {suppliers.length > 0 && suppliersPages > 1 && (
+            <div className="pt-4">
+              <Pagination>
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (suppliersPage > 1) setSuppliersPage((p) => p - 1);
+                      }}
+                      className={suppliersPage === 1 ? "pointer-events-none opacity-50" : ""}
+                    />
+                  </PaginationItem>
+                  {Array.from({ length: suppliersPages }, (_, i) => i + 1).map((page) => (
+                    <PaginationItem key={page}>
+                      <PaginationLink
+                        href="#"
+                        isActive={suppliersPage === page}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setSuppliersPage(page);
+                        }}
+                      >
+                        {page}
+                      </PaginationLink>
+                    </PaginationItem>
+                  ))}
+                  <PaginationItem>
+                    <PaginationNext
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (suppliersPage < suppliersPages) setSuppliersPage((p) => p + 1);
+                      }}
+                      className={suppliersPage === suppliersPages ? "pointer-events-none opacity-50" : ""}
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value="new" className="space-y-4">

@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react";
 import {
   TrendingUp,
   TrendingDown,
@@ -24,6 +25,14 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import {
   dashboardSummary,
   weeklySales,
@@ -98,13 +107,38 @@ const modeBadge: Record<PaymentMode, string> = {
   upi:  "bg-accent/15 text-[hsl(32_90%_35%)] hover:bg-accent/20",
   card: "bg-slate-200/70 text-slate-700 hover:bg-slate-200",
 };
+const BILLS_PER_PAGE = 5;
+const TOP_PRODUCTS_PER_PAGE = 3;
+const ALERTS_PER_PAGE = 3;
 
 export default function Dashboard() {
+  const [billsPage, setBillsPage] = useState(1);
+  const [topProductsPage, setTopProductsPage] = useState(1);
+  const [alertsPage, setAlertsPage] = useState(1);
+
   const today = new Date().toLocaleDateString("en-IN", {
     weekday: "long", day: "numeric", month: "long", year: "numeric",
   });
 
   const maxRevenue = Math.max(...topProducts.map((p) => p.revenue));
+  const billPages = Math.max(1, Math.ceil(recentBills.length / BILLS_PER_PAGE));
+  const topProductPages = Math.max(1, Math.ceil(topProducts.length / TOP_PRODUCTS_PER_PAGE));
+  const alertPages = Math.max(1, Math.ceil(lowStockProducts.length / ALERTS_PER_PAGE));
+
+  const visibleBills = useMemo(() => {
+    const start = (billsPage - 1) * BILLS_PER_PAGE;
+    return recentBills.slice(start, start + BILLS_PER_PAGE);
+  }, [billsPage]);
+
+  const visibleTopProducts = useMemo(() => {
+    const start = (topProductsPage - 1) * TOP_PRODUCTS_PER_PAGE;
+    return topProducts.slice(start, start + TOP_PRODUCTS_PER_PAGE);
+  }, [topProductsPage]);
+
+  const visibleAlerts = useMemo(() => {
+    const start = (alertsPage - 1) * ALERTS_PER_PAGE;
+    return lowStockProducts.slice(start, start + ALERTS_PER_PAGE);
+  }, [alertsPage]);
 
   return (
     <div className="space-y-6">
@@ -198,7 +232,7 @@ export default function Dashboard() {
                   </tr>
                 </thead>
                 <tbody>
-                  {recentBills.map((b) => (
+                  {visibleBills.map((b) => (
                     <tr key={b.billNo} className="border-b border-border/60 last:border-0 hover:bg-muted/30">
                       <td className="px-4 py-3 font-medium text-foreground">{b.billNo}</td>
                       <td className="px-2 py-3 text-muted-foreground">{b.time}</td>
@@ -214,6 +248,48 @@ export default function Dashboard() {
                 </tbody>
               </table>
             </div>
+            {billPages > 1 && (
+              <div className="border-t border-border px-3 py-2">
+                <Pagination className="mx-0 w-auto justify-end">
+                  <PaginationContent>
+                    <PaginationItem>
+                      <PaginationPrevious
+                        href="#"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          if (billsPage > 1) setBillsPage((p) => p - 1);
+                        }}
+                        className={billsPage === 1 ? "pointer-events-none opacity-50" : ""}
+                      />
+                    </PaginationItem>
+                    {Array.from({ length: billPages }, (_, i) => i + 1).map((page) => (
+                      <PaginationItem key={page}>
+                        <PaginationLink
+                          href="#"
+                          isActive={billsPage === page}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setBillsPage(page);
+                          }}
+                        >
+                          {page}
+                        </PaginationLink>
+                      </PaginationItem>
+                    ))}
+                    <PaginationItem>
+                      <PaginationNext
+                        href="#"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          if (billsPage < billPages) setBillsPage((p) => p + 1);
+                        }}
+                        className={billsPage === billPages ? "pointer-events-none opacity-50" : ""}
+                      />
+                    </PaginationItem>
+                  </PaginationContent>
+                </Pagination>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -229,7 +305,8 @@ export default function Dashboard() {
             <p className="text-sm text-muted-foreground">Bestsellers by revenue today</p>
           </CardHeader>
           <CardContent className="space-y-3">
-            {topProducts.map((p, i) => {
+            {visibleTopProducts.map((p) => {
+              const rank = topProducts.findIndex((item) => item.name === p.name) + 1;
               const pct = (p.revenue / maxRevenue) * 100;
               return (
                 <div
@@ -237,7 +314,7 @@ export default function Dashboard() {
                   className="flex items-center gap-4 rounded-xl border border-border/70 bg-card p-3 transition-colors hover:bg-muted/30"
                 >
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 font-display text-sm font-bold text-primary">
-                    {i + 1}
+                    {rank}
                   </div>
                   <div className="text-2xl">{p.emoji}</div>
                   <div className="min-w-0 flex-1">
@@ -249,7 +326,7 @@ export default function Dashboard() {
                       <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
                         <div
                           className="h-full origin-left rounded-full bg-gradient-to-r from-primary to-primary-glow animate-grow-x"
-                          style={{ width: `${pct}%`, animationDelay: `${800 + i * 100}ms` }}
+                          style={{ width: `${pct}%`, animationDelay: `${800 + rank * 100}ms` }}
                         />
                       </div>
                       <p className="w-16 shrink-0 text-right text-sm font-semibold text-foreground">
@@ -263,6 +340,46 @@ export default function Dashboard() {
                 </div>
               );
             })}
+            {topProductPages > 1 && (
+              <Pagination className="mx-0 w-auto justify-end pt-1">
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (topProductsPage > 1) setTopProductsPage((p) => p - 1);
+                      }}
+                      className={topProductsPage === 1 ? "pointer-events-none opacity-50" : ""}
+                    />
+                  </PaginationItem>
+                  {Array.from({ length: topProductPages }, (_, i) => i + 1).map((page) => (
+                    <PaginationItem key={page}>
+                      <PaginationLink
+                        href="#"
+                        isActive={topProductsPage === page}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setTopProductsPage(page);
+                        }}
+                      >
+                        {page}
+                      </PaginationLink>
+                    </PaginationItem>
+                  ))}
+                  <PaginationItem>
+                    <PaginationNext
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (topProductsPage < topProductPages) setTopProductsPage((p) => p + 1);
+                      }}
+                      className={topProductsPage === topProductPages ? "pointer-events-none opacity-50" : ""}
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
+            )}
           </CardContent>
         </Card>
 
@@ -280,7 +397,7 @@ export default function Dashboard() {
             </Badge>
           </CardHeader>
           <CardContent className="space-y-3">
-            {lowStockProducts.map((s) => (
+            {visibleAlerts.map((s) => (
               <div
                 key={s.name}
                 className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-card p-3"
@@ -310,6 +427,46 @@ export default function Dashboard() {
                 </div>
               </div>
             ))}
+            {alertPages > 1 && (
+              <Pagination className="mx-0 w-auto justify-end pt-1">
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (alertsPage > 1) setAlertsPage((p) => p - 1);
+                      }}
+                      className={alertsPage === 1 ? "pointer-events-none opacity-50" : ""}
+                    />
+                  </PaginationItem>
+                  {Array.from({ length: alertPages }, (_, i) => i + 1).map((page) => (
+                    <PaginationItem key={page}>
+                      <PaginationLink
+                        href="#"
+                        isActive={alertsPage === page}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setAlertsPage(page);
+                        }}
+                      >
+                        {page}
+                      </PaginationLink>
+                    </PaginationItem>
+                  ))}
+                  <PaginationItem>
+                    <PaginationNext
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (alertsPage < alertPages) setAlertsPage((p) => p + 1);
+                      }}
+                      className={alertsPage === alertPages ? "pointer-events-none opacity-50" : ""}
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
+            )}
           </CardContent>
         </Card>
       </div>

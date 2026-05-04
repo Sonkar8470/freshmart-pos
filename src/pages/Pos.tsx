@@ -19,6 +19,14 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -37,6 +45,8 @@ import { toast } from "sonner";
 import { posProducts, type PosProduct, type PaymentMode } from "@/data/mockData";
 
 const fmt = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+
+const PRODUCTS_PER_PAGE = 8;
 
 interface CartItem {
   product: PosProduct;
@@ -63,6 +73,7 @@ export default function Pos() {
     total: number;
     mode: PaymentMode;
   } | null>(null);
+  const [productsPage, setProductsPage] = useState(1);
 
   const filtered = useMemo(() => {
     return posProducts.filter((p) => {
@@ -71,6 +82,11 @@ export default function Pos() {
       return matchesSearch && matchesFruit;
     });
   }, [search, selectedFruitId]);
+  const productPages = Math.max(1, Math.ceil(filtered.length / PRODUCTS_PER_PAGE));
+  const visibleProducts = useMemo(() => {
+    const start = (productsPage - 1) * PRODUCTS_PER_PAGE;
+    return filtered.slice(start, start + PRODUCTS_PER_PAGE);
+  }, [filtered, productsPage]);
 
   const subtotal = cart.reduce((s, c) => s + c.product.price * c.qty, 0);
   const grandTotal = Math.max(0, subtotal - (discount || 0));
@@ -80,6 +96,14 @@ export default function Pos() {
     if (mode !== "cash") return;
     setCashReceived(grandTotal);
   }, [grandTotal, mode]);
+
+  useEffect(() => {
+    setProductsPage(1);
+  }, [search, selectedFruitId]);
+
+  useEffect(() => {
+    setProductsPage((prev) => Math.min(prev, productPages));
+  }, [productPages]);
 
   const addToCart = (p: PosProduct) => {
     if (p.stock <= 0) return;
@@ -165,7 +189,7 @@ export default function Pos() {
 
         {/* Product grid (scroll) */}
         <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-4 lg:overflow-y-auto">
-          {filtered.map((p) => {
+          {visibleProducts.map((p) => {
             const out = p.stock <= 0;
             const sb = stockBadge(p.stock);
             return (
@@ -197,6 +221,48 @@ export default function Pos() {
             </p>
           )}
         </div>
+        {filtered.length > 0 && productPages > 1 && (
+          <div className="border-t border-border px-4 py-2">
+            <Pagination className="mx-0 w-auto justify-end">
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      if (productsPage > 1) setProductsPage((p) => p - 1);
+                    }}
+                    className={productsPage === 1 ? "pointer-events-none opacity-50" : ""}
+                  />
+                </PaginationItem>
+                {Array.from({ length: productPages }, (_, i) => i + 1).map((page) => (
+                  <PaginationItem key={page}>
+                    <PaginationLink
+                      href="#"
+                      isActive={productsPage === page}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setProductsPage(page);
+                      }}
+                    >
+                      {page}
+                    </PaginationLink>
+                  </PaginationItem>
+                ))}
+                <PaginationItem>
+                  <PaginationNext
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      if (productsPage < productPages) setProductsPage((p) => p + 1);
+                    }}
+                    className={productsPage === productPages ? "pointer-events-none opacity-50" : ""}
+                  />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
+          </div>
+        )}
 
         {/* Cart */}
         <div className="border-t border-border bg-muted/30">

@@ -42,7 +42,11 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <SidebarHeader className="border-b border-sidebar-border">
-        <div className="flex items-center gap-2 px-2 py-3">
+        <div
+          className={`flex w-full items-center py-3 ${
+            collapsed ? "justify-center px-0" : "gap-2 px-2"
+          }`}
+        >
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-accent shadow-soft">
             <Apple className="h-5 w-5 text-accent-foreground" />
           </div>

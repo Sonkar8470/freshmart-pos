@@ -17,6 +17,14 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+import {
   Table,
   TableBody,
   TableCell,
@@ -94,6 +102,8 @@ const supplierAnalysis: SupplierAnalysis[] = [
   { name: "Green Valley Farms", bills: 5, totalValue: 11680, paid: 10890, outstanding: 790 },
   { name: "Coastal Agro Traders", bills: 4, totalValue: 12320, paid: 9560, outstanding: 2760 },
 ];
+const TOP_PRODUCTS_PER_PAGE = 4;
+const SUPPLIERS_PER_PAGE = 4;
 
 const lineRow = (label: string, value: number, bold = false) => (
   <div className="flex items-center justify-between text-sm">
@@ -106,10 +116,22 @@ export default function Reports() {
   const [dateFilter, setDateFilter] = useState<DateFilter>("today");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
+  const [topProductsPage, setTopProductsPage] = useState(1);
+  const [suppliersPage, setSuppliersPage] = useState(1);
 
   const maxRevenue = useMemo(() => Math.max(...topProducts.map((p) => p.revenue)), []);
   const purchaseBase = 39250;
   const netPosition = 2870;
+  const topProductPages = Math.max(1, Math.ceil(topProducts.length / TOP_PRODUCTS_PER_PAGE));
+  const supplierPages = Math.max(1, Math.ceil(supplierAnalysis.length / SUPPLIERS_PER_PAGE));
+  const visibleTopProducts = useMemo(() => {
+    const start = (topProductsPage - 1) * TOP_PRODUCTS_PER_PAGE;
+    return topProducts.slice(start, start + TOP_PRODUCTS_PER_PAGE);
+  }, [topProductsPage]);
+  const visibleSupplierRows = useMemo(() => {
+    const start = (suppliersPage - 1) * SUPPLIERS_PER_PAGE;
+    return supplierAnalysis.slice(start, start + SUPPLIERS_PER_PAGE);
+  }, [suppliersPage]);
 
   return (
     <div className="space-y-6">
@@ -268,7 +290,7 @@ export default function Reports() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {topProducts.map((p) => {
+              {visibleTopProducts.map((p) => {
                 const pct = (p.revenue / maxRevenue) * 100;
                 return (
                   <TableRow key={p.rank}>
@@ -290,6 +312,48 @@ export default function Reports() {
               })}
             </TableBody>
           </Table>
+          {topProducts.length > 0 && topProductPages > 1 && (
+            <div className="border-t border-border px-3 py-2">
+              <Pagination className="mx-0 w-auto justify-end">
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (topProductsPage > 1) setTopProductsPage((p) => p - 1);
+                      }}
+                      className={topProductsPage === 1 ? "pointer-events-none opacity-50" : ""}
+                    />
+                  </PaginationItem>
+                  {Array.from({ length: topProductPages }, (_, i) => i + 1).map((page) => (
+                    <PaginationItem key={page}>
+                      <PaginationLink
+                        href="#"
+                        isActive={topProductsPage === page}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setTopProductsPage(page);
+                        }}
+                      >
+                        {page}
+                      </PaginationLink>
+                    </PaginationItem>
+                  ))}
+                  <PaginationItem>
+                    <PaginationNext
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (topProductsPage < topProductPages) setTopProductsPage((p) => p + 1);
+                      }}
+                      className={topProductsPage === topProductPages ? "pointer-events-none opacity-50" : ""}
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -347,7 +411,7 @@ export default function Reports() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {supplierAnalysis.map((s) => (
+                {visibleSupplierRows.map((s) => (
                   <TableRow key={s.name}>
                     <TableCell className="font-medium">{s.name}</TableCell>
                     <TableCell>{s.bills}</TableCell>
@@ -359,6 +423,48 @@ export default function Reports() {
                 ))}
               </TableBody>
             </Table>
+            {supplierAnalysis.length > 0 && supplierPages > 1 && (
+              <div className="border-t border-border px-3 py-2">
+                <Pagination className="mx-0 w-auto justify-end">
+                  <PaginationContent>
+                    <PaginationItem>
+                      <PaginationPrevious
+                        href="#"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          if (suppliersPage > 1) setSuppliersPage((p) => p - 1);
+                        }}
+                        className={suppliersPage === 1 ? "pointer-events-none opacity-50" : ""}
+                      />
+                    </PaginationItem>
+                    {Array.from({ length: supplierPages }, (_, i) => i + 1).map((page) => (
+                      <PaginationItem key={page}>
+                        <PaginationLink
+                          href="#"
+                          isActive={suppliersPage === page}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setSuppliersPage(page);
+                          }}
+                        >
+                          {page}
+                        </PaginationLink>
+                      </PaginationItem>
+                    ))}
+                    <PaginationItem>
+                      <PaginationNext
+                        href="#"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          if (suppliersPage < supplierPages) setSuppliersPage((p) => p + 1);
+                        }}
+                        className={suppliersPage === supplierPages ? "pointer-events-none opacity-50" : ""}
+                      />
+                    </PaginationItem>
+                  </PaginationContent>
+                </Pagination>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>

@@ -561,9 +561,15 @@ export default function Purchases() {
                   ))}
                   {historyRows.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={9} className="py-10 text-center text-muted-foreground">
-                        No purchases found.
-                      </TableCell>
+                      <TableHead>Invoice No</TableHead>
+                      <TableHead className="hidden md:table-cell">Date</TableHead>
+                      <TableHead>Supplier Name</TableHead>
+                      <TableHead className="hidden md:table-cell">Items</TableHead>
+                      <TableHead>Total Value (₹)</TableHead>
+                      <TableHead className="hidden md:table-cell">Amount Paid (₹)</TableHead>
+                      <TableHead>Outstanding (₹)</TableHead>
+                      <TableHead className="hidden sm:table-cell">Status</TableHead>
+                      <TableHead className="text-right">View</TableHead>
                     </TableRow>
                   )}
                 </TableBody>

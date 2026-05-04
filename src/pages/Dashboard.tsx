@@ -72,13 +72,13 @@ function StatCard({ label, value, icon: Icon, tone, change, up, delay }: StatCar
       style={{ animationDelay: `${delay}ms` }}
     >
       <span className={`absolute left-0 top-0 h-full w-1 ${t.bar}`} />
-      <CardContent className="p-5 pl-6">
-        <div className="flex items-start justify-between">
-          <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${t.iconBg}`}>
-            <Icon className={`h-5 w-5 ${t.iconColor}`} />
+      <CardContent className="p-4 pl-5 sm:p-5 sm:pl-6">
+        <div className="flex items-start justify-between gap-2">
+          <div className={`flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl ${t.iconBg}`}>
+            <Icon className={`h-4 w-4 sm:h-5 sm:w-5 ${t.iconColor}`} />
           </div>
           <span
-            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold ${
               up ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"
             }`}
           >
@@ -86,8 +86,8 @@ function StatCard({ label, value, icon: Icon, tone, change, up, delay }: StatCar
             {change}
           </span>
         </div>
-        <p className="mt-4 font-display text-3xl text-foreground">{value}</p>
-        <p className="mt-1 text-sm text-muted-foreground">{label}</p>
+        <p className="mt-3 sm:mt-4 font-display text-2xl sm:text-3xl text-foreground break-words">{value}</p>
+        <p className="mt-1 text-xs sm:text-sm text-muted-foreground">{label}</p>
       </CardContent>
     </Card>
   );
